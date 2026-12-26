@@ -1,11 +1,25 @@
+// render.mjs — BẢN CHUẨN ĐỒNG BỘ GITHUB + LOCAL (chép nguyên file giữa hai nơi)
+// Mở scene.html bằng Chrome headless qua máy chủ local, gọi renderFrame(t):
+//   node render.mjs test 0.8,12.1   -> chụp ảnh kiểm tra vào checks/
+//   node render.mjs                 -> chụp toàn bộ khung 30fps vào frames/
+// Tự tìm Chrome ở đường dẫn Windows thông thường hoặc biến CHROME_PATH.
 import puppeteer from 'puppeteer-core';
 import fs from 'fs'; import path from 'path'; import http from 'http';
 import { fileURLToPath } from 'url';
 const dir=path.dirname(fileURLToPath(import.meta.url));
 const mode=process.argv[2]||'frames';
 const FPS=30,TOTAL=10;
+const chromeCandidates=[
+ process.env.CHROME_PATH,
+ 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+ 'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+ process.env.LOCALAPPDATA?path.join(process.env.LOCALAPPDATA,'Google\\Chrome\\Application\\chrome.exe'):null,
+ '/home/hatch/workspace/video-bach-dang/chrome-headless-shell/linux-159.0.8154.112/chrome-headless-shell-linux64/chrome-headless-shell'
+].filter(Boolean);
+const executablePath=chromeCandidates.find(p=>fs.existsSync(p));
+if(!executablePath)throw new Error('Không tìm thấy Chrome. Hãy đặt biến môi trường CHROME_PATH tới chrome.exe');
 const browser=await puppeteer.launch({
- executablePath:'/home/hatch/workspace/video-bach-dang/chrome-headless-shell/linux-159.0.8154.112/chrome-headless-shell-linux64/chrome-headless-shell',
+ executablePath,
  headless:true,args:['--no-sandbox','--disable-gpu-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--hide-scrollbars']});
 const page=await browser.newPage();
 await page.setViewport({width:720,height:1280,deviceScaleFactor:1});
